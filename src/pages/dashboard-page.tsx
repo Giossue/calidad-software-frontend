@@ -9,6 +9,7 @@ import {
   FileTextIcon,
   MonitorDownIcon,
   NetworkIcon,
+  ShieldAlertIcon,
   TrendingUpIcon,
   UserCheckIcon,
   UsersIcon,
@@ -86,6 +87,11 @@ const NAV_ITEMS: readonly NavItem[] = [
   { id: 'periods', label: 'Períodos Académicos', icon: CalendarDaysIcon },
   { id: 'faculties', label: 'Facultades', icon: Building2Icon },
   { id: 'careers', label: 'Carreras', icon: BookOpenIcon },
+]
+
+/** Aparte de la administración de catálogos: es una bitácora de solo lectura, no un catálogo. */
+const MONITORING_NAV_ITEMS: readonly NavItem[] = [
+  { id: 'monitoring', label: 'Monitoreo', icon: ShieldAlertIcon },
 ]
 
 /** Pantallas que usan todo el ancho disponible (la malla es un lienzo amplio). */
@@ -253,7 +259,7 @@ export function DashboardPage() {
   const studentStage = user?.role === 'estudiante' ? (user.academic_stage ?? null) : null
   const activeSection = dashboardSection(user?.role, section, studentStage)
   const navGroups = [
-    ...(user?.role === 'administrador' ? [{ label: 'Administración', items: NAV_ITEMS }] : []),
+    ...(user?.role === 'administrador' ? [{ label: 'Administración', items: NAV_ITEMS }, { label: 'Monitoreo', items: MONITORING_NAV_ITEMS }] : []),
     ...(canCoordinateTutorings(user?.role) ? [{ label: 'Coordinación de tutorías', items: TUTORING_NAV_ITEMS }] : []),
     ...(canCoordinateDegrees(user?.role) ? [{ label: 'Coordinación de titulación', items: DEGREE_NAV_ITEMS }] : []),
     // Desde el 6.º ciclo es titulación; los anteriores, tutorías (etapa que calcula el servidor).

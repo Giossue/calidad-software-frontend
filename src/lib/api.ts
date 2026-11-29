@@ -97,6 +97,23 @@ export interface Modality {
   readonly is_active: boolean
 }
 
+export type MonitoringLogType = 'info' | 'warning' | 'error'
+
+/** Registro de la bitácora de Monitoreo: una escritura sobre un modelo auditado o un evento de sesión. */
+export interface MonitoringLog {
+  readonly id: number
+  readonly type: MonitoringLogType
+  readonly action: string
+  readonly message: string
+  readonly affected_table: string | null
+  readonly affected_record_id: number | null
+  readonly user: string | null
+  readonly ip: string | null
+  readonly http_status: number | null
+  readonly context: Record<string, unknown> | null
+  readonly occurred_at: string | null
+}
+
 export interface PaginationMeta {
   readonly current_page: number
   readonly from: number | null
@@ -555,6 +572,11 @@ export const api = {
   async listAcademicPeriods(params?: ListParams): Promise<PaginatedResourceCollection<AcademicPeriod>> {
     const query = buildQuery({ page: params?.page, search: params?.search, status: params?.status })
     return request<PaginatedResourceCollection<AcademicPeriod>>(`/api/v1/admin/academic-periods${query}`)
+  },
+
+  async listMonitoringLogs(params?: ListParams & { readonly type?: MonitoringLogType }): Promise<PaginatedResourceCollection<MonitoringLog>> {
+    const query = buildQuery({ page: params?.page, search: params?.search, type: params?.type })
+    return request<PaginatedResourceCollection<MonitoringLog>>(`/api/v1/admin/monitoring${query}`)
   },
 
   async createAcademicPeriod(input: AcademicPeriodInput): Promise<AcademicPeriod> {
