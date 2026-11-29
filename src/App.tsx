@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
 import { Toaster } from '@/components/ui/sonner'
@@ -13,8 +13,13 @@ import { ResetPasswordPage } from '@/features/auth/reset-password-page'
 import { TwoFactorPage } from '@/features/auth/two-factor-page'
 import { VerifyEmailPage } from '@/features/auth/verify-email-page'
 import { applyAccessibilitySettings, getStoredAccessibility } from '@/lib/accessibility'
-import { DashboardPage } from '@/pages/dashboard-page'
 import { ErrorBoundary } from '@/components/error-boundary'
+
+// El panel entero (todas las secciones de todos los roles, con la malla y los tutoriales)
+// se carga solo cuando hay sesión. Importarlo normal obligaría a descargarlo también para
+// decidir "no tienes sesión, vete al login" — antes de poder redirigir. Con import
+// dinámico, una visita sin sesión nunca pide ese bundle.
+const DashboardPage = lazy(() => import('@/pages/dashboard-page').then((module) => ({ default: module.DashboardPage })))
 
 // Mientras se comprueba la sesión: la forma del sistema (menú, cabecera y pantalla), sin
 // pantalla en blanco ni un ícono girando.
@@ -53,7 +58,9 @@ function ProtectedDashboard() {
       {/* `inert` bloquea foco y clics del sistema mientras el modal exige completar la cuenta. */}
       <div className="contents" inert={mustCompleteProfile}>
         <ErrorBoundary>
-          <DashboardPage />
+          <Suspense fallback={<SessionLoading />}>
+            <DashboardPage />
+          </Suspense>
         </ErrorBoundary>
       </div>
       {mustCompleteProfile && <CompleteProfileModal />}
