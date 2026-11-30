@@ -6,6 +6,7 @@ import { TopicFileList } from '@/components/topic-file-list'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ConfirmModal } from '@/components/ui/confirm-modal'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { FormField } from '@/components/ui/form-field'
 import { IconAction } from '@/components/ui/icon-action'
@@ -360,7 +361,7 @@ export function ContentPanel({ tutoring }: Readonly<{ tutoring: TeacherTutoring 
   function deleteSession() {
     if (!deletingSession) return
     const removed = deletingSession
-    void operation.run(() => teacherApi.deleteSession(tutoring.id, removed.id), 'Sesión eliminada', async () => { setDeletingSession(null); await reloadAll() })
+    void operation.run(() => teacherApi.deleteSession(tutoring.id, removed.id), 'Sesión eliminada', async () => { setDeletingSession(null); openLevel(null); await reloadAll() })
   }
   function deleteActivity() {
     if (!deletingActivity) return
@@ -448,6 +449,15 @@ export function ContentPanel({ tutoring }: Readonly<{ tutoring: TeacherTutoring 
             </Button>
           )}
           {registerButton}
+          {openSession && canManage && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild><Button variant="tertiary" disabled={operation.pending}>Opciones de la sesión</Button></DropdownMenuTrigger>
+              <DropdownMenuContent align="end"><DropdownMenuGroup>
+                <DropdownMenuItem onSelect={() => editSession(openSession)}>Editar asistencia</DropdownMenuItem>
+                <DropdownMenuItem variant="destructive" onSelect={() => { operation.clearError(); setDeletingSession(openSession) }}>Eliminar sesión</DropdownMenuItem>
+              </DropdownMenuGroup></DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </div>
       </div>
     )}
@@ -457,6 +467,7 @@ export function ContentPanel({ tutoring }: Readonly<{ tutoring: TeacherTutoring 
         Las sesiones se habilitan al tomar asistencia. Luego podrás ver aquí el contenido de cada una.
       </p>
     )}
+    {showingList && sessions.length > 0 && <p className="text-sm text-muted-foreground">Abre una sesión para consultar y gestionar sus temas, o editar su asistencia.</p>}
 
     <ErrorNotice message={topicsRes.error ?? sessionsRes.error} retry={() => void reloadAll()} />
 
@@ -480,7 +491,7 @@ export function ContentPanel({ tutoring }: Readonly<{ tutoring: TeacherTutoring 
             const files = item.files?.length ?? 0
             return <section key={item.id} aria-label={`Tema ${item.name}`} className="border border-border bg-card">
               {/* Encabezado del tema: desplegarlo muestra sus actividades y metodologías aquí mismo. */}
-              <div className="flex items-center gap-2 px-2 py-2 sm:px-3">
+              <div className="flex flex-wrap items-center gap-2 px-2 py-2 sm:flex-nowrap sm:px-3">
                 <button
                   type="button"
                   className="flex min-w-0 flex-1 items-center gap-2 py-1 text-left"
@@ -494,7 +505,10 @@ export function ContentPanel({ tutoring }: Readonly<{ tutoring: TeacherTutoring 
                     {activities.length === 1 ? '1 actividad' : `${activities.length} actividades`}{files > 0 ? ` · ${files === 1 ? '1 archivo' : `${files} archivos`}` : ''}
                   </span>
                 </button>
-                {rowActions(`el tema ${item.name}`, () => editRecord(item, 'topic'), () => setDeletingTopic(item))}
+                {canManage && <div className="flex shrink-0 items-center gap-1">
+                  <Button type="button" variant="tertiary" size="sm" aria-label={`Editar el tema ${item.name}`} disabled={operation.pending} onClick={() => editRecord(item, 'topic')}>Editar tema</Button>
+                  <Button type="button" variant="tertiary" tone="destructive" size="sm" aria-label={`Eliminar el tema ${item.name}`} disabled={operation.pending} onClick={() => { operation.clearError(); setDeletingTopic(item) }}>Eliminar tema</Button>
+                </div>}
               </div>
               {open && (
                 <div id={`topic-content-${item.id}`} className="flex flex-col gap-4 border-t border-border px-3 py-3 sm:pl-10">
@@ -550,7 +564,6 @@ export function ContentPanel({ tutoring }: Readonly<{ tutoring: TeacherTutoring 
         columns={[
           { label: 'Sesión', render: (row) => row.session ? sessionLabel(row.session) : <span className="text-muted-foreground">Temas sin sesión</span> },
           { label: 'Fecha', render: (row) => row.session ? formatDate(row.session.date) : <span className="text-muted-foreground">—</span> },
-          { label: 'Acciones', render: (row) => (row.session ? rowActions(`la ${sessionLabel(row.session)}`, () => editSession(row.session as TutoringSession), () => setDeletingSession(row.session)) : null) },
         ]}
       />
     )}

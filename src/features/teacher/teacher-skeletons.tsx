@@ -89,13 +89,13 @@ function GradesShape() {
   </div>
 }
 
-export type WorkspaceTab = 'attendance' | 'content' | 'schedules' | 'students' | 'grades' | 'reports'
+export type WorkspaceTab = 'attendance' | 'content' | 'schedules' | 'students' | 'grades' | 'activities' | 'reports'
 
-/** Informes dentro de la tutoría: sus subpestañas y la tabla de informes enviados. */
+/** Informes dentro de la tutoría. */
 function ReportsShape() {
   return <div className="flex flex-col gap-5">
-    <TabsSkeleton tabs={2} />
-    <HeadedTableSkeleton headers={['Informe', 'Autor', 'Enviado', 'Acciones']} rows={3} />
+    <div className="flex justify-end" aria-hidden="true"><Skeleton className="h-9 w-48" /></div>
+    <HeadedTableSkeleton headers={REPORT_HEADERS} rows={3} />
   </div>
 }
 
@@ -105,6 +105,7 @@ const TAB_SHAPES: Record<WorkspaceTab, () => ReactNode> = {
   schedules: SchedulesShape,
   students: StudentsShape,
   grades: GradesShape,
+  activities: () => <div className="flex flex-col gap-5"><SectionHeadingShape action={false} lines={2} /><HeadedTableSkeleton headers={REVIEW_HEADERS} rows={3} /></div>,
   reports: ReportsShape,
 }
 

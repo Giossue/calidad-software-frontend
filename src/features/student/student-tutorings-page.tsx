@@ -61,6 +61,7 @@ function TutoringsList({ onOpen }: Readonly<{ onOpen: (id: number) => void }>) {
           rows={pager.rows}
           loading={false}
           onRowClick={(item) => item.subject && onOpen(item.subject.id)}
+          isRowClickable={(item) => Boolean(item.subject)}
           rowTitle={(item) => `Abrir ${item.subject?.name ?? ''}`}
           empty={term ? 'No hay tutorías que coincidan con tu búsqueda.' : 'No hay tutorías con estos filtros.'}
           columns={[

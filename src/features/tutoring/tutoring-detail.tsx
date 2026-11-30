@@ -9,6 +9,7 @@ import { ErrorNotice } from '@/components/ui/error-notice'
 import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Badge } from '@/components/ui/badge'
 import { StatusBadge } from '@/components/ui/status-badge'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { usePaginatedCatalog } from '@/hooks/use-paginated-catalog'
 import { useDegreeResource } from '@/features/degree-coordination/degree-hooks'
@@ -184,7 +185,7 @@ function SupervisionPanel({ tutoring }: Readonly<{ tutoring: Tutoring }>) {
               columns={[
                 { label: 'Sesión', render: (session) => `Sesión ${session.number}` },
                 { label: 'Fecha', render: (session) => formatDate(session.date) },
-                { label: 'Temas tratados', render: (session) => <span className="text-muted-foreground" title={session.topics.map((topic) => topic.name).join(', ') || undefined}>{firstTopic(session.topics) ?? (session.topics_covered ? 'Sin temas registrados' : 'Sin temas vistos')}</span> },
+                { label: 'Temas tratados', render: (session) => session.topics.length ? <Tooltip><TooltipTrigger asChild><span tabIndex={0} className="text-muted-foreground">{firstTopic(session.topics)}</span></TooltipTrigger><TooltipContent>{session.topics.map((topic) => topic.name).join(', ')}</TooltipContent></Tooltip> : <span className="text-muted-foreground">{session.topics_covered ? 'Sin temas registrados' : 'Sin temas vistos'}</span> },
                 { label: 'Asistencia', render: (session) => `${session.present_count} de ${session.present_count + session.absent_count} presentes` },
               ]}
             />

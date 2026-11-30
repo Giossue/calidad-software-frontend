@@ -275,7 +275,7 @@ describe('Coordinación de titulación', () => {
     vi.mocked(degreeCoordinationApi.topic).mockResolvedValue(approved)
     vi.mocked(degreeCoordinationApi.updatePeers).mockResolvedValue([])
     routed(<DegreeTopicsPage />)
-    await user.click(await screen.findByTitle('Revisar Plataforma de seguimiento'))
+    await user.click(await screen.findByRole('row', { name: /Revisar Plataforma de seguimiento/ }))
     await user.click(await screen.findByRole('button', { name: 'Gestionar pares académicos' }))
     const form = screen.getByRole('form', { name: 'Gestionar pares académicos' })
     expect(within(form).getByRole('checkbox', { name: /Luis Pérez/ })).toBeChecked()
@@ -320,7 +320,7 @@ describe('Coordinación de titulación', () => {
     vi.mocked(degreeCoordinationApi.topics).mockResolvedValue({ data: [approved], meta: { academic_period: period, filter_section_id: null } })
     vi.mocked(degreeCoordinationApi.addActivity).mockResolvedValue({ data: { id: 1, description: 'Capítulo 1', is_completed: false, registered_at: '2026-09-29', completed_at: null, teacher: null }, message: 'ok' })
     routed(<DegreeTrackingPage />)
-    await user.click(await screen.findByTitle('Ver evolución de Plataforma de seguimiento'))
+    await user.click(await screen.findByRole('row', { name: /Ver evolución de Plataforma de seguimiento/ }))
     await user.click(await screen.findByRole('button', { name: 'Nueva actividad' }))
     const form = screen.getByRole('form', { name: 'Registrar actividad de avance' })
     const submit = within(form).getByRole('button', { name: 'Registrar actividad' })
@@ -343,7 +343,7 @@ describe('Coordinación de titulación', () => {
     routed(<DegreeTrackingPage />)
     expect(await screen.findByText('Mostrando 1 de 1 tema')).toBeInTheDocument()
     expect(within(screen.getByRole('table')).getByText('67%')).toBeInTheDocument()
-    await user.click(screen.getByTitle('Ver evolución de Plataforma de seguimiento'))
+    await user.click(screen.getByRole('row', { name: /Ver evolución de Plataforma de seguimiento/ }))
     const heading = await screen.findByRole('heading', { level: 1, name: 'Plataforma de seguimiento' })
     const header = heading.closest('[data-tour="page-header"]') as HTMLElement
     for (const name of ['Generar informe', 'Nueva actividad']) expect(header).not.toContainElement(screen.getByRole('button', { name }))
@@ -376,7 +376,7 @@ describe('Coordinación de titulación', () => {
   it('abre la propuesta desde la fila con sus secciones en pestañas y vuelve al listado', async () => {
     const user = userEvent.setup()
     routed(<DegreeTopicsPage />)
-    await user.click(await screen.findByTitle('Revisar Plataforma de seguimiento'))
+    await user.click(await screen.findByRole('row', { name: /Revisar Plataforma de seguimiento/ }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Plataforma de seguimiento' })).toBeInTheDocument()
     expect(screen.getByRole('tablist', { name: 'Secciones de la propuesta' })).toBeInTheDocument()
     expect(screen.getByText('Sistema de seguimiento de proyectos.')).toBeInTheDocument()
@@ -419,7 +419,7 @@ describe('Coordinación de titulación', () => {
     const meta = { current_page: 1, last_page: 1, total: 1, per_page: 15, from: 1, to: 1, active_count: 0, inactive_count: 0 }
     vi.mocked(degreeCoordinationApi.reports).mockImplementation(async (params) => params?.search ? { data: [], meta: { ...meta, total: 0 } } : { data: [report], meta })
     render(<DegreeReportsPage />)
-    await user.click(await screen.findByTitle('Ver informe de Carlos Salas'))
+    await user.click(await screen.findByRole('row', { name: /Ver informe de Carlos Salas/ }))
     const dialog = await screen.findByRole('dialog', { name: 'Informe de titulación' })
     expect(within(dialog).getByText('Cumple con los objetivos planteados.')).toBeInTheDocument()
     // Todas las celdas con el mismo tamaño y color de texto.
@@ -487,8 +487,8 @@ describe('Coordinación de titulación', () => {
     // Sin columna de acciones: la fila abre la confirmación según el estado del estudiante.
     expect(screen.queryByRole('columnheader', { name: 'Matrícula' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Matricular a|Dar de baja a/ })).not.toBeInTheDocument()
-    expect(screen.queryByTitle('Dar de baja a Estudiante Titulación')).not.toBeInTheDocument()
-    await user.click(screen.getByTitle('Matricular a Estudiante Titulación'))
+    expect(screen.queryByRole('row', { name: /Dar de baja a Estudiante Titulación/ })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('row', { name: /Matricular a Estudiante Titulación/ }))
 
     expect(screen.getByRole('heading', { level: 2, name: /¿Matricular a Estudiante Titulación en Titulación\?/i })).toBeInTheDocument()
     const confirmBtn = screen.getByRole('button', { name: 'Confirmar matrícula' })
@@ -595,7 +595,7 @@ describe('Carga completa de las pantallas de titulación', () => {
     expect(screen.queryByRole('heading', { level: 1, name: 'Reportes de titulación' })).not.toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Paginación de reportes' })).not.toBeInTheDocument()
     await act(async () => first.resolve({ data: [report], meta: reportMeta }))
-    expect(await screen.findByTitle('Ver informe de Carlos Salas')).toBeInTheDocument()
+    expect(await screen.findByRole('row', { name: /Ver informe de Carlos Salas/ })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Página siguiente' }))
     expectSingleLoading()
     expect(screen.getByRole('heading', { level: 1, name: 'Reportes de titulación' })).toBeInTheDocument()

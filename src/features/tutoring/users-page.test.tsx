@@ -63,7 +63,7 @@ describe('Usuarios (docentes y estudiantes en pestañas)', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     expect(screen.getByRole('tab', { name: 'Docentes' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('tab', { name: 'Estudiantes' })).toHaveAttribute('aria-selected', 'false')
-    expect(await screen.findByTitle('Abrir a Ana Torres')).toBeInTheDocument()
+    expect(await screen.findByRole('row', { name: /Abrir a Ana Torres/ })).toBeInTheDocument()
   })
 
   it('las pestañas cambian el contenido, las acciones del encabezado y la URL', async () => {
@@ -77,7 +77,7 @@ describe('Usuarios (docentes y estudiantes en pestañas)', () => {
     expect(await screen.findByRole('button', { name: 'Registrar estudiante' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Registrar docente nuevo' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Vincular docente existente' })).not.toBeInTheDocument()
-    expect(await screen.findByTitle('Abrir a Lucía Ciclo')).toBeInTheDocument()
+    expect(await screen.findByRole('row', { name: /Abrir a Lucía Ciclo/ })).toBeInTheDocument()
     expect(search().get('pestana')).toBe('estudiantes')
     // El título y la descripción son los de la pestaña abierta.
     expect(screen.getByRole('heading', { level: 1, name: 'Estudiantes' })).toBeInTheDocument()
@@ -98,7 +98,7 @@ describe('Usuarios (docentes y estudiantes en pestañas)', () => {
   it('al abrir un docente oculta las pestañas y «Volver» regresa a la pestaña', async () => {
     const user = userEvent.setup()
     renderUsers()
-    await user.click(await screen.findByTitle('Abrir a Ana Torres'))
+    await user.click(await screen.findByRole('row', { name: /Abrir a Ana Torres/ }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Ana Torres' })).toBeInTheDocument()
     expect(screen.queryByRole('tab', { name: 'Estudiantes' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Volver a docentes' }))
@@ -141,7 +141,7 @@ describe('Usuarios (docentes y estudiantes en pestañas)', () => {
     vi.mocked(tutoringApi.careers).mockResolvedValue([career, otherCareer])
     renderUsers('/panel/tutoring-users?pestana=estudiantes')
     // Estudiantes pide primero la carrera, con las pestañas visibles.
-    await user.click(await screen.findByTitle('Ver estudiantes de Software'))
+    await user.click(await screen.findByRole('row', { name: /Ver estudiantes de Software/ }))
     expect(await screen.findByRole('button', { name: 'Registrar estudiante' })).toBeInTheDocument()
     expect(search().get('carrera')).toBe('10')
 
@@ -153,7 +153,7 @@ describe('Usuarios (docentes y estudiantes en pestañas)', () => {
     await user.click(screen.getByRole('tab', { name: 'Estudiantes' }))
     // Vuelve directo a la carrera elegida, sin pasar por la lista de carreras.
     expect(await screen.findByRole('button', { name: 'Registrar estudiante' })).toBeInTheDocument()
-    expect(screen.queryByTitle('Ver estudiantes de Software')).not.toBeInTheDocument()
+    expect(screen.queryByRole('row', { name: /Ver estudiantes de Software/ })).not.toBeInTheDocument()
   })
 })
 

@@ -178,13 +178,6 @@ html[data-design='carbon'] [data-slot='button'][data-variant='secondary'] {
   box-shadow: none;
 }
 html[data-design='carbon'] [data-slot='button'][data-variant='secondary']:hover:not(:disabled) { background: var(--cds-interactive); color: #fff; }
-/* En ventanas y en la barra de guardar, el secundario es el gris oscuro de Carbon (Cancelar). */
-html[data-design='carbon'] :is([role='dialog'], [role='alertdialog'], [data-carbon-actions]) [data-slot='button'][data-variant='secondary']:not([data-tone='destructive']) {
-  background: #393939;
-  border-color: #393939;
-  color: #fff;
-}
-html[data-design='carbon'] :is([role='dialog'], [role='alertdialog'], [data-carbon-actions]) [data-slot='button'][data-variant='secondary']:not([data-tone='destructive']):hover:not(:disabled) { background: #474747; }
 /* Terciario de la página = ghost de Carbon. */
 html[data-design='carbon'] [data-slot='button'][data-variant='tertiary']:hover:not(:disabled) { background: var(--accent); }
 /* Peligro. */

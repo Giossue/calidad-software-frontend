@@ -668,6 +668,7 @@ function SessionForm({
               data={groupStudents}
               getRowId={(student) => String(student.id)}
               onRowClick={locked || operation.pending ? undefined : (student) => mark(student.id, marks[student.id] !== true)}
+              rowActionLabel="Cambiar asistencia"
               emptyMessage="No hay estudiantes activos en esta tutoría. Inscríbelos en la pestaña Estudiantes."
             />
           </section>

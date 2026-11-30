@@ -292,6 +292,15 @@ export const PAGE_TOURS: Readonly<Record<string, readonly PageTourStep[]>> = {
     step('[aria-label="Etapa de calificación"]', 'Etapa de calificación', 'Elige qué nota vas a ingresar. Cada etapa indica si está completa o pendiente.'),
     table('Escribe las notas en la tabla, de 0 a la nota máxima y con hasta dos decimales.'),
   ],
+  'teacher-tutorings/activities': [
+    table('Elige una fecha para revisar las actividades realizadas y los estudiantes presentes.'),
+    pagination,
+  ],
+  'teacher-tutorings/reports': [
+    step({ button: 'Reportes oficiales' }, 'Reportes oficiales', 'Genera y envía los reportes institucionales.'),
+    table('Informes enviados. Haz clic en uno para leerlo.'),
+    pagination,
+  ],
   'teacher-reports': [
     step(HEADER, 'Informes', 'Aquí preparas los informes de tus tutorías.'),
     table('Haz clic en una tutoría para ver o enviar sus informes.'),

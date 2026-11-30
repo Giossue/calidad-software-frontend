@@ -103,7 +103,7 @@ describe('Tutorías por período académico', () => {
     expect(screen.queryByRole('button', { name: 'Crear tutoría' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Cargar listado PDF' })).not.toBeInTheDocument()
 
-    await user.click(await screen.findByTitle('Abrir la tutoría de Matemática'))
+    await user.click(await screen.findByRole('row', { name: /Abrir la tutoría de Matemática/ }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Matemática' })).toBeInTheDocument()
     expect(screen.getByText('Período pasado: solo consulta.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Editar tutoría' })).not.toBeInTheDocument()

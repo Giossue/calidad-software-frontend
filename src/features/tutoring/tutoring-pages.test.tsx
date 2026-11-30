@@ -106,7 +106,7 @@ async function fillSubjectData(user: ReturnType<typeof userEvent.setup>, name: s
 
 /** Abre la tutoría desde su fila y luego su modal de edición. */
 async function openTutoringEdit(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(await screen.findByTitle('Abrir la tutoría de Matemática'))
+  await user.click(await screen.findByRole('row', { name: /Abrir la tutoría de Matemática/ }))
   await user.click(await screen.findByRole('button', { name: 'Editar tutoría' }))
 }
 
@@ -429,14 +429,14 @@ describe('Coordinación de tutorías', () => {
     vi.mocked(tutoringApi.mallas).mockImplementation(async (careerId) => [{ id: careerId === 11 ? 81 : 80, career_id: careerId, name: 'Malla inicial', is_current: true, subjects_count: 0, students_count: 0, tutorings_count: 0 }])
     vi.mocked(tutoringApi.cycles).mockResolvedValue([cycle, { ...cycle, id: 21, name: 'Tercero', number: 3 }, { ...cycle, id: 22, career_id: 11, name: 'Primero', number: 1 }])
     renderCurriculum()
-    expect(await screen.findByTitle('Ver malla de Software')).toBeInTheDocument()
-    expect(screen.getByTitle('Ver malla de Comunicación')).toBeInTheDocument()
+    expect(await screen.findByRole('row', { name: /Ver malla de Software/ })).toBeInTheDocument()
+    expect(screen.getByRole('row', { name: /Ver malla de Comunicación/ })).toBeInTheDocument()
     expect(screen.getByText(/de/, { selector: 'p' })).toHaveTextContent('Mostrando 2 de 2 carreras')
     expect(screen.queryByRole('button', { name: 'Nueva asignatura' })).not.toBeInTheDocument()
     expect(tutoringApi.subjects).not.toHaveBeenCalled()
     await user.type(screen.getByLabelText('Buscar carrera'), 'comu')
-    expect(screen.queryByTitle('Ver malla de Software')).not.toBeInTheDocument()
-    await user.click(screen.getByTitle('Ver malla de Comunicación'))
+    expect(screen.queryByRole('row', { name: /Ver malla de Software/ })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('row', { name: /Ver malla de Comunicación/ }))
     await waitFor(() => expect(tutoringApi.subjects).toHaveBeenLastCalledWith({ career_id: 11, malla_id: 81, page: 1, per_page: 100 }))
     await user.click(await screen.findByRole('button', { name: 'Malla curricular' }))
     expect(await screen.findByLabelText('Buscar carrera')).toBeInTheDocument()
@@ -496,7 +496,7 @@ describe('Coordinación de tutorías', () => {
     vi.mocked(tutoringApi.teachers).mockResolvedValue(paginated([pending, verified]))
     renderTeachers()
 
-    await user.click(await screen.findByTitle('Abrir a Luis Mora'))
+    await user.click(await screen.findByRole('row', { name: /Abrir a Luis Mora/ }))
     await user.click(await screen.findByRole('button', { name: 'Editar docente' }))
     let form = screen.getByRole('form', { name: 'Editar docente' })
     expect(within(form).getByLabelText(/^Cédula o pasaporte/)).toBeDisabled()
@@ -506,7 +506,7 @@ describe('Coordinación de tutorías', () => {
     await user.click(within(form).getByRole('button', { name: 'Cancelar' }))
     await user.click(await screen.findByRole('button', { name: 'Volver a docentes' }))
 
-    await user.click(await screen.findByTitle('Abrir a Ana Torres'))
+    await user.click(await screen.findByRole('row', { name: /Abrir a Ana Torres/ }))
     await user.click(await screen.findByRole('button', { name: 'Editar docente' }))
     form = screen.getByRole('form', { name: 'Editar docente' })
     expect(within(form).getByLabelText(/^Cédula o pasaporte/)).toBeEnabled()
@@ -590,7 +590,7 @@ describe('Coordinación de tutorías', () => {
     vi.mocked(tutoringApi.updateTeacher).mockResolvedValue({ ...teacher, name: 'Ana María Torres' })
     renderTeachers()
 
-    await user.click(await screen.findByTitle('Abrir a Ana Torres'))
+    await user.click(await screen.findByRole('row', { name: /Abrir a Ana Torres/ }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Ana Torres' })).toBeInTheDocument()
     expect(screen.getByRole('tablist', { name: 'Secciones del docente' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Editar docente' }))
@@ -638,7 +638,7 @@ describe('Coordinación de tutorías', () => {
     vi.mocked(tutoringApi.teachers).mockResolvedValue(paginated([teacher]))
     vi.mocked(tutoringApi.updateTeacher).mockResolvedValue({ ...teacher, phone: '0988888888' })
     renderTeachers()
-    await user.click(await screen.findByTitle('Abrir a Torres Vera Ana María'))
+    await user.click(await screen.findByRole('row', { name: /Abrir a Torres Vera Ana María/ }))
     await user.click(await screen.findByRole('button', { name: 'Editar docente' }))
     const form = screen.getByRole('form', { name: 'Editar docente' })
     expect(within(form).getByLabelText(/^Nombres/)).toHaveValue('Ana María')
@@ -655,7 +655,7 @@ describe('Coordinación de tutorías', () => {
     vi.mocked(tutoringApi.teachers).mockResolvedValue(paginated([teacher]))
     vi.mocked(tutoringApi.updateTeacher).mockResolvedValue({ ...teacher, phone: '0988888888' })
     renderTeachers()
-    await user.click(await screen.findByTitle('Abrir a Ana Torres'))
+    await user.click(await screen.findByRole('row', { name: /Abrir a Ana Torres/ }))
     await user.click(await screen.findByRole('button', { name: 'Editar docente' }))
     const form = screen.getByRole('form', { name: 'Editar docente' })
     expect(within(form).getByLabelText(/^Nombres/)).toHaveValue('')
@@ -670,7 +670,7 @@ describe('Coordinación de tutorías', () => {
     const teacher = { id: 1, name: 'Torres Vera Ana María', identification: '0201234567', email: 'ana@ueb.edu.ec', phone: '0999999999', is_active: true, career_ids: [10], can_manage: true }
     vi.mocked(tutoringApi.teachers).mockResolvedValue(paginated([teacher]))
     renderTeachers()
-    await user.click(await screen.findByTitle('Abrir a Torres Vera Ana María'))
+    await user.click(await screen.findByRole('row', { name: /Abrir a Torres Vera Ana María/ }))
     await user.click(await screen.findByRole('button', { name: 'Editar docente' }))
     const form = screen.getByRole('form', { name: 'Editar docente' })
     await user.clear(within(form).getByLabelText(/^Apellidos/))
@@ -849,7 +849,7 @@ describe('Coordinación de tutorías', () => {
     render(<MemoryRouter><TutoringsPage /></MemoryRouter>)
     const row = (await screen.findByText('Matemática')).closest('tr') as HTMLElement
     expect(within(row).getByText('A')).toBeInTheDocument()
-    expect(within(row).queryByTitle('Paralelo A')).not.toBeInTheDocument()
+    expect(row.querySelector('[title]')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Ver paralelos de/i })).not.toBeInTheDocument()
   })
 
@@ -860,7 +860,7 @@ describe('Coordinación de tutorías', () => {
     render(<MemoryRouter><TutoringsPage /></MemoryRouter>)
     await screen.findAllByText('Matemática')
     await waitFor(() => expect(tutoringApi.subjects).toHaveBeenCalled())
-    const rows = screen.getAllByTitle('Abrir la tutoría de Matemática')
+    const rows = screen.getAllByRole('row', { name: /Abrir la tutoría de Matemática/ })
     expect(rows.map((row) => within(row).getAllByRole('cell')[3].textContent)).toEqual(['A', 'B'])
   })
 
@@ -868,7 +868,7 @@ describe('Coordinación de tutorías', () => {
     const user = userEvent.setup()
     vi.mocked(tutoringApi.deleteTutoring).mockResolvedValue(undefined)
     render(<MemoryRouter><TutoringsPage /></MemoryRouter>)
-    await user.click(await screen.findByTitle('Abrir la tutoría de Matemática'))
+    await user.click(await screen.findByRole('row', { name: /Abrir la tutoría de Matemática/ }))
     await user.click(await screen.findByRole('button', { name: 'Eliminar tutoría' }))
     const dialog = await screen.findByRole('dialog', { name: '¿Eliminar tutoría?' })
     expect(tutoringApi.deleteTutoring).not.toHaveBeenCalled()
@@ -881,7 +881,7 @@ describe('Coordinación de tutorías', () => {
     const user = userEvent.setup()
     vi.mocked(tutoringApi.deleteTutoring).mockRejectedValue(new ApiError(422, { message: 'No se puede eliminar: la tutoría ya tiene estudiantes o registros. Desactívala en su lugar.', errors: { tutoring: ['No se puede eliminar: la tutoría ya tiene estudiantes o registros. Desactívala en su lugar.'] } }))
     render(<MemoryRouter><TutoringsPage /></MemoryRouter>)
-    await user.click(await screen.findByTitle('Abrir la tutoría de Matemática'))
+    await user.click(await screen.findByRole('row', { name: /Abrir la tutoría de Matemática/ }))
     await user.click(await screen.findByRole('button', { name: 'Eliminar tutoría' }))
     await user.click(within(await screen.findByRole('dialog', { name: '¿Eliminar tutoría?' })).getByRole('button', { name: 'Eliminar tutoría' }))
     expect(await screen.findByText(/Desactívala en su lugar/)).toBeInTheDocument()
@@ -893,13 +893,13 @@ describe('Coordinación de tutorías', () => {
     const view = render(<MemoryRouter initialEntries={['/?tutoria=40']}><TutoringsPage /></MemoryRouter>)
     expect(await screen.findByRole('heading', { level: 1, name: 'Matemática' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Volver a tutorías' }))
-    expect(await screen.findByTitle('Abrir la tutoría de Matemática')).toBeInTheDocument()
+    expect(await screen.findByRole('row', { name: /Abrir la tutoría de Matemática/ })).toBeInTheDocument()
     view.unmount()
 
     render(<MemoryRouter initialEntries={['/?tutoria=999']}><TutoringsPage /></MemoryRouter>)
     expect(await screen.findByText('No encontramos esta tutoría en la carrera.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Volver a tutorías' }))
-    expect(await screen.findByTitle('Abrir la tutoría de Matemática')).toBeInTheDocument()
+    expect(await screen.findByRole('row', { name: /Abrir la tutoría de Matemática/ })).toBeInTheDocument()
   })
 
   it('al editar avisa del cruce con otra asignatura del docente, como al crear; la misma asignatura a la misma hora es clase conjunta', async () => {
@@ -971,7 +971,7 @@ describe('Coordinación de tutorías', () => {
     expect(screen.queryByRole('columnheader', { name: 'Acciones' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Ver horario de Matemática' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Supervisar Matemática' })).not.toBeInTheDocument()
-    await user.click(screen.getByTitle('Abrir la tutoría de Matemática'))
+    await user.click(screen.getByRole('row', { name: /Abrir la tutoría de Matemática/ }))
 
     expect(await screen.findByRole('button', { name: 'Volver a tutorías' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Resumen' })).toHaveAttribute('aria-selected', 'true')
@@ -981,7 +981,7 @@ describe('Coordinación de tutorías', () => {
     expect(within(schedules).getByText(/Aula 101/)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Volver a tutorías' }))
-    expect(await screen.findByTitle('Abrir la tutoría de Matemática')).toBeInTheDocument()
+    expect(await screen.findByRole('row', { name: /Abrir la tutoría de Matemática/ })).toBeInTheDocument()
   })
 
   it('desde la pantalla de la tutoría se edita en un modal: una tutoría creada no se desactiva', async () => {
@@ -1055,7 +1055,7 @@ describe('Coordinación de tutorías', () => {
     await user.click(screen.getByRole('button', { name: 'Limpiar' }))
     await waitFor(() => expect(tutoringApi.tutorings).toHaveBeenLastCalledWith({ page: 1, search: '', career_id: career.id, malla_id: 80, cycle_number: undefined, status: undefined }))
 
-    await user.click(screen.getByTitle('Abrir la tutoría de Matemática'))
+    await user.click(screen.getByRole('row', { name: /Abrir la tutoría de Matemática/ }))
     expect(await screen.findByRole('button', { name: 'Volver a tutorías' })).toBeInTheDocument()
     expect(screen.getByText('Docente')).toBeInTheDocument()
     await user.click(screen.getByRole('tab', { name: 'Supervisión' }))
@@ -1137,12 +1137,12 @@ describe('Coordinación de tutorías', () => {
     const user = userEvent.setup()
     vi.mocked(tutoringApi.careers).mockResolvedValue([career, { ...career, id: 11, name: 'Comunicación' }])
     render(<MemoryRouter><TutoringsPage /></MemoryRouter>)
-    expect(await screen.findByTitle('Ver tutorías de Comunicación')).toBeInTheDocument()
+    expect(await screen.findByRole('row', { name: /Ver tutorías de Comunicación/ })).toBeInTheDocument()
     expect(tutoringApi.tutorings).not.toHaveBeenCalled()
-    await user.click(screen.getByTitle('Ver tutorías de Software'))
+    await user.click(screen.getByRole('row', { name: /Ver tutorías de Software/ }))
     await waitFor(() => expect(tutoringApi.tutorings).toHaveBeenLastCalledWith({ page: 1, search: '', career_id: career.id, malla_id: 80, cycle_number: undefined, status: undefined }))
     await user.click(screen.getByRole('button', { name: 'Tutorías' }))
-    expect(await screen.findByTitle('Ver tutorías de Comunicación')).toBeInTheDocument()
+    expect(await screen.findByRole('row', { name: /Ver tutorías de Comunicación/ })).toBeInTheDocument()
   })
 
   it('permite modificar horarios al editar la tutoría seleccionando días y horas', async () => {
@@ -1347,7 +1347,7 @@ describe('Coordinación de tutorías', () => {
     expect(screen.getByText('Sin temas vistos')).toBeInTheDocument()
     expect(tutoringApi.sessions).toHaveBeenCalledWith(40, 1)
 
-    await user.click(screen.getByTitle(/Abrir la sesión 2/))
+    await user.click(screen.getByRole('row', { name: /Abrir la sesión 2/ }))
     const detail = screen.getByRole('region', { name: 'Sesión 2' })
     expect(within(detail).getByText('Luis Mora')).toBeInTheDocument()
     expect(within(detail).getByText('Ausente')).toBeInTheDocument()
@@ -1380,7 +1380,7 @@ describe('Coordinación de tutorías', () => {
     await screen.findByText('Luis Pérez')
     expect(screen.queryByRole('button', { name: /Editar datos de Luis Pérez/ })).not.toBeInTheDocument()
 
-    await user.click(screen.getByTitle('Ver o editar a Luis Pérez'))
+    await user.click(screen.getByRole('row', { name: /Ver o editar a Luis Pérez/ }))
     const form = await screen.findByRole('form', { name: 'Editar estudiante' })
     expect(within(form).getByRole('button', { name: 'Guardar cambios' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Deshabilitar inscripción' })).toBeInTheDocument()
@@ -1404,7 +1404,7 @@ describe('Coordinación de tutorías', () => {
     await screen.findByText('Luis Pérez')
     expect(screen.getAllByText('Abandonó')).toHaveLength(1)
 
-    await user.click(screen.getByTitle('Ver o editar a Luis Pérez'))
+    await user.click(screen.getByRole('row', { name: /Ver o editar a Luis Pérez/ }))
     await screen.findByRole('form', { name: 'Editar estudiante' })
     await user.click(screen.getByRole('button', { name: 'Registrar abandono' }))
     const dialog = await screen.findByRole('dialog', { name: 'Registrar abandono' })
@@ -1413,7 +1413,7 @@ describe('Coordinación de tutorías', () => {
     await waitFor(() => expect(tutoringApi.setAbandonment).toHaveBeenCalledWith(40, 5, { abandoned: true, reason: 'Problemas de salud' }))
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Registrar abandono' })).not.toBeInTheDocument())
 
-    await user.click(screen.getByTitle('Ver o editar a Eva Mora'))
+    await user.click(screen.getByRole('row', { name: /Ver o editar a Eva Mora/ }))
     await screen.findByRole('form', { name: 'Editar estudiante' })
     await user.click(screen.getByRole('button', { name: 'Ver abandono' }))
     expect(await screen.findByLabelText(/^Motivo/)).toHaveValue('Retiro voluntario')
@@ -1427,7 +1427,7 @@ describe('Coordinación de tutorías', () => {
     vi.mocked(tutoringApi.updateStudent).mockResolvedValue({} as never)
     render(<TutoringDetail tutoring={tutoring} onBack={vi.fn()} />)
     await user.click(screen.getByRole('tab', { name: 'Estudiantes' }))
-    await user.click(await screen.findByTitle('Ver o editar a Torres Vera Ana María'))
+    await user.click(await screen.findByRole('row', { name: /Ver o editar a Torres Vera Ana María/ }))
     const form = await screen.findByRole('form', { name: 'Editar estudiante' })
     const labels = [...form.querySelectorAll('label[for]')].map((label) => label.textContent ?? '')
     expect(labels[0]).toMatch(/^Nombres/)
@@ -1449,7 +1449,7 @@ describe('Coordinación de tutorías', () => {
     ]))
     render(<TutoringDetail tutoring={tutoring} onBack={vi.fn()} />)
     await user.click(screen.getByRole('tab', { name: 'Estudiantes' }))
-    await user.click(await screen.findByTitle('Ver o editar a Torres Vera Ana María'))
+    await user.click(await screen.findByRole('row', { name: /Ver o editar a Torres Vera Ana María/ }))
     const form = await screen.findByRole('form', { name: 'Editar estudiante' })
     expect(within(form).getByLabelText(/^Nombres/)).toBeDisabled()
     expect(within(form).getByLabelText(/^Apellidos/)).toBeDisabled()
@@ -1518,7 +1518,7 @@ describe('Coordinación de tutorías', () => {
     vi.mocked(tutoringApi.updateStudent).mockResolvedValue({} as never)
     render(<TutoringDetail tutoring={tutoring} onBack={vi.fn()} />)
     await user.click(screen.getByRole('tab', { name: 'Estudiantes' }))
-    await user.click(await screen.findByTitle('Ver o editar a Luis Pérez'))
+    await user.click(await screen.findByRole('row', { name: /Ver o editar a Luis Pérez/ }))
     const form = await screen.findByRole('form', { name: 'Editar estudiante' })
     const select = within(form).getByRole('combobox', { name: /^Matrícula/ })
     expect(select).toHaveTextContent('2.ª matrícula')
@@ -1535,7 +1535,7 @@ describe('Coordinación de tutorías', () => {
     ]))
     render(<TutoringDetail tutoring={tutoring} onBack={vi.fn()} />)
     await user.click(screen.getByRole('tab', { name: 'Estudiantes' }))
-    await user.click(await screen.findByTitle('Ver o editar a Noemi Aguachela'))
+    await user.click(await screen.findByRole('row', { name: /Ver o editar a Noemi Aguachela/ }))
     const form = await screen.findByRole('form', { name: 'Editar estudiante' })
     expect(within(form).getByLabelText(/^Cédula o pasaporte/)).toHaveValue('')
     // «Noemi Aguachela» no se puede separar con seguridad: los campos empiezan vacíos.
@@ -1547,7 +1547,7 @@ describe('Coordinación de tutorías', () => {
     const user = userEvent.setup()
     vi.mocked(tutoringApi.teachers).mockResolvedValue(paginated([{ id: 1, name: 'Ana Torres', identification: null as unknown as string, email: 'ana@ueb.edu.ec', phone: null, is_active: true, career_ids: [10], can_manage: true, profile_completed: false }]))
     renderTeachers()
-    await user.click(await screen.findByTitle('Abrir a Ana Torres'))
+    await user.click(await screen.findByRole('row', { name: /Abrir a Ana Torres/ }))
     await user.click(await screen.findByRole('button', { name: 'Editar docente' }))
     expect(within(screen.getByRole('form', { name: 'Editar docente' })).getByLabelText(/^Cédula o pasaporte/)).toHaveValue('')
   })
@@ -1618,7 +1618,7 @@ describe('Coordinación de tutorías', () => {
     // La fila abre el informe: sin columna de acciones ni botón duplicado.
     expect(screen.queryByRole('columnheader', { name: 'Acciones' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Leer informe' })).not.toBeInTheDocument()
-    await user.click(screen.getByTitle('Leer informe Avance'))
+    await user.click(screen.getByRole('row', { name: /Leer informe Avance/ }))
 
     const reader = screen.getByRole('article', { name: 'Contenido del informe' })
     expect(within(reader).getByText('Se reforzaron conceptos de álgebra y límites.')).toBeVisible()
@@ -1642,7 +1642,7 @@ describe('Coordinación de tutorías', () => {
     }]))
 
     render(<TutoringReportsPage />)
-    await user.click(await screen.findByTitle('Leer informe Reporte de la evaluación diagnóstica'))
+    await user.click(await screen.findByRole('row', { name: /Leer informe Reporte de la evaluación diagnóstica/ }))
 
     const reader = screen.getByRole('article', { name: 'Contenido del informe' })
     expect(within(reader).queryByText('REPORTE EN TEXTO')).not.toBeInTheDocument()
@@ -1707,7 +1707,7 @@ describe('Coordinación de tutorías', () => {
 
     // La fila abre la pantalla del estudiante con sus tutorías y sus datos en pestañas.
     vi.mocked(tutoringApi.availableTutoringsForStudent).mockResolvedValue({ data: [] } as never)
-    await user.click(screen.getByTitle('Abrir a Carlos Estudiante'))
+    await user.click(screen.getByRole('row', { name: /Abrir a Carlos Estudiante/ }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Carlos Estudiante' })).toBeInTheDocument()
     expect(screen.queryByText('Mostrando 1 de 1 estudiante')).not.toBeInTheDocument()
     expect(screen.getByRole('tablist', { name: 'Secciones del estudiante' })).toBeInTheDocument()
@@ -1842,8 +1842,8 @@ describe('Coordinación de tutorías', () => {
     render(<MemoryRouter><TutoringStudentsPage /></MemoryRouter>)
     await chooseCycle(user, /Titulación/i)
 
-    expect(await screen.findByTitle('Abrir a Pedro Quinto')).toBeInTheDocument()
-    await user.click(screen.getByTitle('Abrir a Pedro Quinto'))
+    expect(await screen.findByRole('row', { name: /Abrir a Pedro Quinto/ })).toBeInTheDocument()
+    await user.click(screen.getByRole('row', { name: /Abrir a Pedro Quinto/ }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Pedro Quinto' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Matricular en titulación' })).toBeDisabled()
   })
@@ -1856,7 +1856,7 @@ describe('Coordinación de tutorías', () => {
     vi.mocked(tutoringApi.degreeStudents).mockResolvedValue({ data: [], meta: { ...paginated([]).meta, current_period: { id: 50, name: '2026-2' } } })
 
     render(<MemoryRouter><TutoringStudentsPage /></MemoryRouter>)
-    await user.click(await screen.findByTitle('Abrir a Lucía Ciclo'))
+    await user.click(await screen.findByRole('row', { name: /Abrir a Lucía Ciclo/ }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Lucía Ciclo' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Cambiar ciclo' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('tab', { name: 'Datos' }))
@@ -1912,7 +1912,7 @@ describe('Coordinación de tutorías', () => {
     expect(screen.getByText('No matriculado')).toBeInTheDocument()
     expect(screen.queryByText(/Período actual/)).not.toBeInTheDocument()
 
-    await user.click(screen.getByTitle('Abrir a María Estudiante'))
+    await user.click(screen.getByRole('row', { name: /Abrir a María Estudiante/ }))
     expect(await screen.findByRole('heading', { level: 1, name: 'María Estudiante' })).toBeInTheDocument()
     // Su ciclo cambia solo con sus tutorías del período: no hay «Cambiar ciclo». La matrícula va con texto.
     expect(screen.queryByRole('button', { name: 'Cambiar ciclo' })).not.toBeInTheDocument()
@@ -1934,13 +1934,13 @@ describe('Coordinación de tutorías', () => {
     const view = render(<MemoryRouter initialEntries={['/?estudiante=103']}><TutoringStudentsPage /></MemoryRouter>)
     expect(await screen.findByRole('heading', { level: 1, name: 'Lucía Ciclo' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Volver a estudiantes' }))
-    expect(await screen.findByTitle('Abrir a Lucía Ciclo')).toBeInTheDocument()
+    expect(await screen.findByRole('row', { name: /Abrir a Lucía Ciclo/ })).toBeInTheDocument()
     view.unmount()
 
     render(<MemoryRouter initialEntries={['/?estudiante=999']}><TutoringStudentsPage /></MemoryRouter>)
     expect(await screen.findByText('No encontramos este estudiante en la carrera.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Volver a estudiantes' }))
-    expect(await screen.findByTitle('Abrir a Lucía Ciclo')).toBeInTheDocument()
+    expect(await screen.findByRole('row', { name: /Abrir a Lucía Ciclo/ })).toBeInTheDocument()
   })
 
   it('muestra bajo su campo el error del servidor al registrar un estudiante', async () => {

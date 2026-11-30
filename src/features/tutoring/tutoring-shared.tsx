@@ -1,5 +1,6 @@
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useState, type ReactNode } from 'react'
-import { PencilIcon, PlusIcon, PowerOffIcon } from 'lucide-react'
+import { ChevronRightIcon, PencilIcon, PlusIcon, PowerOffIcon } from 'lucide-react'
 
 import { AdminSectionHeader } from '@/components/admin/admin-section-header'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -50,7 +51,7 @@ export function CatalogFilters({ search, onSearch, careerId, onCareer, careers }
  * `numberFrom` agrega al inicio la columna «#» con la numeración de las filas, empezando
  * en ese número (en listas paginadas, el `from` de la página) para que siga entre páginas.
  */
-export function RecordTable<T extends { readonly id: number | string }>({ rows, columns: baseColumns, loading, empty, onRowClick, rowTitle, isRowSelected, numberFrom }: Readonly<{ rows: readonly T[]; columns: readonly { label: string; render: (row: T) => ReactNode; span?: (row: T) => number }[]; loading: boolean; empty: ReactNode; onRowClick?: (row: T) => void; rowTitle?: (row: T) => string; isRowSelected?: (row: T) => boolean; numberFrom?: number | null }>) {
+export function RecordTable<T extends { readonly id: number | string }>({ rows, columns: baseColumns, loading, empty, onRowClick, rowTitle, isRowClickable, isRowSelected, numberFrom }: Readonly<{ rows: readonly T[]; columns: readonly { label: string; render: (row: T) => ReactNode; span?: (row: T) => number }[]; loading: boolean; empty: ReactNode; onRowClick?: (row: T) => void; rowTitle?: (row: T) => string; isRowClickable?: (row: T) => boolean; isRowSelected?: (row: T) => boolean; numberFrom?: number | null }>) {
   const numbered = numberFrom !== undefined
   // Filas agrupadas (una celda con `span` cubre varias): el color alterno, el resaltado y la
   // numeración van por grupo, no por fila.
@@ -76,12 +77,14 @@ export function RecordTable<T extends { readonly id: number | string }>({ rows, 
   const [hoveredGroup, setHoveredGroup] = useState<number | null>(null)
   return <div aria-busy={loading} data-tour="page-table">
     <Table stacked cardTitle><TableHeader><TableRow>{columns.map((column) => <TableHead key={column.label}>{column.label}</TableHead>)}</TableRow></TableHeader><TableBody {...(numbered ? { 'data-numbered': '', style: { counterReset: `row-number ${(numberFrom ?? 1) - 1}` } } : {})}>
-      {loading ? <TableRowsSkeleton columns={columns.length} /> : rows.length === 0 ? <TableRow className="hover:bg-transparent"><TableCell colSpan={columns.length} className="whitespace-normal p-0">{typeof empty === 'string' ? <EmptyState>{empty}</EmptyState> : <div className="flex min-h-40 flex-col items-center justify-center px-4 py-8 text-center">{empty}</div>}</TableCell></TableRow> : rows.map((row, rowIndex) => <TableRow key={row.id} data-group={grouped ? (groupIndex[rowIndex] % 2 === 0 ? 'odd' : 'even') : undefined} data-hovered={grouped && hoveredGroup === groupIndex[rowIndex] ? '' : undefined} onMouseEnter={grouped ? () => setHoveredGroup(groupIndex[rowIndex]) : undefined} onMouseLeave={grouped ? () => setHoveredGroup(null) : undefined} {...(onRowClick ? { tabIndex: 0, title: rowTitle?.(row), 'aria-selected': isRowSelected?.(row), className: cn('cursor-pointer', isRowSelected?.(row) && 'bg-muted/60'), onClick: () => onRowClick(row), onKeyDown: (event: React.KeyboardEvent) => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); onRowClick(row) } } } : {})}>{columns.map((column, index) => {
+      {loading ? <TableRowsSkeleton columns={columns.length} /> : rows.length === 0 ? <TableRow className="hover:bg-transparent"><TableCell colSpan={columns.length} className="whitespace-normal p-0">{typeof empty === 'string' ? <EmptyState>{empty}</EmptyState> : <div className="flex min-h-40 flex-col items-center justify-center px-4 py-8 text-center">{empty}</div>}</TableCell></TableRow> : rows.map((row, rowIndex) => {
+        const clickable = Boolean(onRowClick) && (isRowClickable?.(row) ?? true) && (!rowTitle || Boolean(rowTitle(row)))
+        return <Tooltip key={row.id} followPointer><TooltipTrigger asChild><TableRow data-group={grouped ? (groupIndex[rowIndex] % 2 === 0 ? 'odd' : 'even') : undefined} data-hovered={grouped && hoveredGroup === groupIndex[rowIndex] ? '' : undefined} onMouseEnter={grouped ? () => setHoveredGroup(groupIndex[rowIndex]) : undefined} onMouseLeave={grouped ? () => setHoveredGroup(null) : undefined} {...(clickable && onRowClick ? { tabIndex: 0, 'aria-selected': isRowSelected?.(row), className: cn('cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring', isRowSelected?.(row) && 'bg-muted/60'), onClick: () => onRowClick(row), onKeyDown: (event: React.KeyboardEvent) => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); onRowClick(row) } } } : {})}>{columns.map((column, index) => {
         // `span` agrupa filas: 0 omite la celda (la cubre la de arriba) y n > 1 la extiende n filas.
         // En las filas de un grupo la primera celda del DOM no es la primera columna: conserva su borde izquierdo.
         const span = column.span?.(row) ?? 1
-        return span === 0 ? null : <TableCell key={column.label} rowSpan={span > 1 ? span : undefined} className={cn('whitespace-normal', span > 1 && 'align-top', index > 0 && 'first:border-l!')} data-row-number={numbered && index === 0 ? '' : undefined}>{column.render(row)}</TableCell>
-      })}</TableRow>)}
+        return span === 0 ? null : <TableCell key={column.label} rowSpan={span > 1 ? span : undefined} className={cn('whitespace-normal', span > 1 && 'align-top', index > 0 && 'first:border-l!')} data-row-number={numbered && index === 0 ? '' : undefined}>{index === 0 && clickable && rowTitle?.(row) && <span className="sr-only" aria-label={rowTitle(row)} />}{index === columns.length - 1 && clickable ? <div className="flex items-center justify-between gap-3"><div className="min-w-0">{column.render(row)}</div><ChevronRightIcon data-row-indicator="" aria-hidden="true" className="size-4 shrink-0 text-foreground opacity-60" /></div> : column.render(row)}</TableCell>
+      })}</TableRow></TooltipTrigger>{clickable && rowTitle?.(row) && <TooltipContent>{rowTitle(row)}</TooltipContent>}</Tooltip>})}
     </TableBody></Table>
   </div>
 }

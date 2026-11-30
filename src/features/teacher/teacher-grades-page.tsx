@@ -163,13 +163,14 @@ const GRADE_COLUMNS: ColumnDef<Enrollment>[] = [
           data-changed={value !== savedValue ? 'true' : undefined}
           aria-label={`${label} de ${row.original.name}`}
           aria-invalid={problem !== null}
-          title={problem ?? undefined}
+          aria-describedby={problem ? `grade-error-${row.original.id}-${type}` : undefined}
           value={value}
           disabled={meta.disabled}
           onChange={(event) => meta.onChange(row.original.id, type, sanitizeGradeInput(event.target.value, value, meta.settings.maximum))}
           onBlur={() => { if (value !== '') meta.onChange(row.original.id, type, normalize(value)) }}
           onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => focusNextRow(event, type)}
         />
+        {problem && <span id={`grade-error-${row.original.id}-${type}`} className="text-xs text-destructive">{problem}</span>}
       </div>
     },
   })),
@@ -300,9 +301,7 @@ function GradesForm({ tutoring, students, settings, joint, onSaved }: Readonly<{
 
   return <>
   <form onSubmit={submit} aria-label="Calificaciones" className="flex flex-col gap-4">
-    {readOnly
-      ? <Alert><AlertDescription>Esta tutoría está en modo consulta: no se pueden modificar calificaciones.</AlertDescription></Alert>
-      : <p className="text-sm text-muted-foreground">Escribe o corrige cualquier nota y guarda. El estado se calcula solo con el Parcial 1 y el Parcial 2 (promedio desde {settings.passing_grade ?? 7}).</p>}
+    {readOnly && <Alert><AlertDescription>Esta tutoría está en modo consulta: no se pueden modificar calificaciones.</AlertDescription></Alert>}
     <JointNotice groups={joint.map((item) => item.group)} include={includeJoint} onIncludeChange={setIncludeJoint} action="calificar" />
     {groups.map(({ group, active: groupStudents }) => (
       <section key={group.id} aria-label={groups.length > 1 ? `Grupo ${group.label}` : undefined} className="flex flex-col gap-2">

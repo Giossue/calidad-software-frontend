@@ -3,6 +3,7 @@ import * as React from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '@/lib/utils'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 const badgeVariants = cva(
   'inline-flex w-fit items-center justify-center rounded-full border px-2 py-0.5 text-xs font-medium gap-1 shrink-0 [&>svg]:size-3 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
@@ -26,8 +27,9 @@ const badgeVariants = cva(
   },
 )
 
-function Badge({ className, variant = 'default', ...props }: React.ComponentProps<'span'> & VariantProps<typeof badgeVariants>) {
-  return <span data-slot="badge" data-variant={variant ?? undefined} className={cn(badgeVariants({ variant }), className)} {...props} />
+function Badge({ className, variant = 'default', title, ...props }: React.ComponentProps<'span'> & VariantProps<typeof badgeVariants>) {
+  const badge = <span data-slot="badge" data-variant={variant ?? undefined} className={cn(badgeVariants({ variant }), className)} tabIndex={title ? 0 : undefined} {...props} />
+  return title ? <Tooltip><TooltipTrigger asChild>{badge}</TooltipTrigger><TooltipContent>{title}</TooltipContent></Tooltip> : badge
 }
 
 export { Badge, badgeVariants }

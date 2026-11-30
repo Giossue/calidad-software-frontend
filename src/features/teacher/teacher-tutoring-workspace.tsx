@@ -11,7 +11,7 @@ import { teacherApi, type TeacherTutoring } from '@/lib/teacher-api'
 import { AttendancePanel } from './teacher-attendance-page'
 import { ContentPanel } from './teacher-content-page'
 import { GradesPanel } from './teacher-grades-page'
-import { ReportsPanel } from './teacher-reports-page'
+import { ActivitiesReviewSection, ReportsListSection } from './teacher-reports-page'
 import { SchedulesPanel } from './teacher-schedules-page'
 import { StudentsPanel } from './teacher-students-page'
 import { WorkspaceSkeleton } from './teacher-skeletons'
@@ -23,6 +23,7 @@ const TABS = [
   { id: 'schedules', label: 'Horarios' },
   { id: 'students', label: 'Estudiantes' },
   { id: 'grades', label: 'Calificaciones' },
+  { id: 'activities', label: 'Revisión de actividades' },
   { id: 'reports', label: 'Informes' },
 ] as const
 type TabId = typeof TABS[number]['id']
@@ -38,7 +39,10 @@ export function TeacherTutoringWorkspace({ tutoringId }: Readonly<{ tutoringId: 
   const [params, setParams] = useSearchParams()
   const resource = useDegreeResource(() => teacherApi.allTutorings())
   const requestedTab = params.get('tab')
-  const tab: TabId = isTabId(requestedTab) ? requestedTab : 'attendance'
+  // Mantiene los enlaces antiguos a la revisión que antes era una subpestaña de informes.
+  const tab: TabId = requestedTab === 'reports' && params.get('reports-tab') === 'activities'
+    ? 'activities'
+    : isTabId(requestedTab) ? requestedTab : 'attendance'
   // Al recargar (por ejemplo, tras guardar los horarios) la tutoría sigue visible.
   const tutorings = useKeptData(resource.data)
   const tutoring = tutorings?.find((item) => item.id === tutoringId)
@@ -79,7 +83,8 @@ export function TeacherTutoringWorkspace({ tutoringId }: Readonly<{ tutoringId: 
           <TabsContent value="schedules" key={`schedules-${tutoring.id}`}><SchedulesPanel tutoring={tutoring} onReload={resource.reload} /></TabsContent>
           <TabsContent value="students" key={`students-${tutoring.id}`}><StudentsPanel tutoring={tutoring} /></TabsContent>
           <TabsContent value="grades" key={`grades-${tutoring.id}`}><GradesPanel tutoring={tutoring} /></TabsContent>
-          <TabsContent value="reports" key={`reports-${tutoring.id}`}><ReportsPanel tutoring={tutoring} tabParam="reports-tab" /></TabsContent>
+          <TabsContent value="activities" key={`activities-${tutoring.id}`}><ActivitiesReviewSection tutoring={tutoring} /></TabsContent>
+          <TabsContent value="reports" key={`reports-${tutoring.id}`}><ReportsListSection tutoring={tutoring} /></TabsContent>
         </Tabs>
       </>}
   </section>

@@ -137,7 +137,7 @@ describe('Módulo Docente', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Calidad de software' })).toBeInTheDocument()
     // Abre en Asistencia; las pestañas van en el orden de trabajo del docente, en un solo nivel.
     const sections = screen.getByRole('tablist', { name: 'Secciones de la tutoría' })
-    expect(within(sections).getAllByRole('tab').map((item) => item.textContent)).toEqual(['Asistencia', 'Contenido', 'Horarios', 'Estudiantes', 'Calificaciones', 'Informes'])
+    expect(within(sections).getAllByRole('tab').map((item) => item.textContent)).toEqual(['Asistencia', 'Contenido', 'Horarios', 'Estudiantes', 'Calificaciones', 'Revisión de actividades', 'Informes'])
     expect(within(sections).getByRole('tab', { name: 'Asistencia' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getAllByRole('tablist')).toHaveLength(1)
     await user.click(within(sections).getByRole('tab', { name: 'Estudiantes' }))
@@ -147,6 +147,27 @@ describe('Módulo Docente', () => {
     await user.click(within(sections).getByRole('tab', { name: 'Calificaciones' }))
     expect(await screen.findByRole('tab', { name: 'Calificaciones', selected: true })).toBeInTheDocument()
     expect(await screen.findByRole('textbox', { name: 'Diagnóstico de Ana Pérez' })).toBeInTheDocument()
+  })
+
+  it('abre la revisión de actividades como pestaña principal y conserva los enlaces anteriores', async () => {
+    const user = userEvent.setup()
+    const session = { id: 50, tutoring_id: 40, date: '2026-10-03', topics_covered: false, topics: [], activities: [], attendance: [] }
+    vi.mocked(teacherApi.sessions).mockResolvedValue(paginated([session]))
+    const view = workspace('reports')
+    const sections = await screen.findByRole('tablist', { name: 'Secciones de la tutoría' })
+    expect(screen.queryByRole('tablist', { name: 'Secciones de informes' })).not.toBeInTheDocument()
+    await user.click(within(sections).getByRole('tab', { name: 'Revisión de actividades' }))
+    expect(await screen.findByRole('tab', { name: 'Revisión de actividades', selected: true })).toBeInTheDocument()
+    await user.click(await screen.findByRole('row', { name: /3 oct 2026/ }))
+    expect(await screen.findByRole('heading', { name: /Tutoría del 3 oct 2026/ })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Atrás del navegador' }))
+    expect(await screen.findByText('Fechas de tutorías con asistencia registrada')).toBeInTheDocument()
+    view.unmount()
+    show(<TeacherTutoringsPage />, '/panel/teacher-tutorings?tutoring=40&tab=reports&reports-tab=activities&review=2026-10-03')
+    expect(await screen.findByRole('tab', { name: 'Revisión de actividades', selected: true })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Tutoría del 3 oct 2026/ })).toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: 'Informes' }))
+    expect(await screen.findByRole('button', { name: 'Reportes oficiales' })).toBeInTheDocument()
   })
 
   it('mientras carga la tutoría y luego sus notas, muestra esqueletos con la forma de cada pantalla', async () => {
@@ -513,27 +534,26 @@ describe('Módulo Docente', () => {
     expect(teacherApi.saveGrades).not.toHaveBeenCalled()
   })
 
-  it('confirma la baja de la inscripción, que se pide desde el registro del estudiante y no desde una columna de acciones', async () => {
+  it('confirma la baja de la inscripción desde la fila del estudiante', async () => {
     const user = userEvent.setup()
     vi.mocked(teacherApi.deactivateStudent).mockResolvedValue({ ...student, is_active: false })
     workspace('students')
-    await user.click(await screen.findByText('Ana Pérez'))
-    expect(screen.queryByRole('columnheader', { name: 'Acciones' })).not.toBeInTheDocument()
-    const form = screen.getByRole('form', { name: 'Inscripción del estudiante' })
-    await user.click(within(screen.getByRole('dialog', { name: 'Inscripción del estudiante' })).getByRole('button', { name: 'Deshabilitar inscripción' }))
+    await user.click(await screen.findByRole('button', { name: 'Acciones para Ana Pérez' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Deshabilitar inscripción' }))
+    expect(screen.queryByRole('form', { name: 'Inscripción del estudiante' })).not.toBeInTheDocument()
     expect(teacherApi.deactivateStudent).not.toHaveBeenCalled()
     const confirm = await screen.findByRole('dialog', { name: '¿Deshabilitar inscripción?' })
     await user.click(within(confirm).getByRole('button', { name: 'Deshabilitar inscripción' }))
     await waitFor(() => expect(teacherApi.deactivateStudent).toHaveBeenCalledWith(40, 70))
-    await waitFor(() => expect(form).not.toBeInTheDocument())
   })
 
-  it('registra el abandono con su motivo desde el modal del estudiante y lo marca en la lista', async () => {
+  it('registra el abandono con su motivo desde la fila del estudiante', async () => {
     const user = userEvent.setup()
     vi.mocked(teacherApi.setAbandonment).mockResolvedValue({ ...student, is_abandoned: true, abandonment_reason: 'Consiguió trabajo' })
     workspace('students')
-    await user.click(await screen.findByText('Ana Pérez'))
-    await user.click(within(screen.getByRole('dialog', { name: 'Inscripción del estudiante' })).getByRole('button', { name: 'Registrar abandono' }))
+    await user.click(await screen.findByRole('button', { name: 'Acciones para Ana Pérez' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Registrar abandono' }))
+    expect(screen.queryByRole('form', { name: 'Inscripción del estudiante' })).not.toBeInTheDocument()
 
     const dialog = await screen.findByRole('dialog', { name: 'Registrar abandono' })
     const submit = within(dialog).getByRole('button', { name: 'Registrar abandono' })
@@ -633,7 +653,7 @@ describe('Módulo Docente', () => {
     ]))
     workspace('students')
     await screen.findByText('Luis Mora')
-    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['#', 'Apellidos y nombres', 'Correo', 'Grupo de Conocimiento', 'Inscripción'])
+    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['#', 'Apellidos y nombres', 'Correo', 'Grupo de Conocimiento', 'Inscripción', 'Acciones'])
     expect(screen.queryByText('7.40')).not.toBeInTheDocument()
     const rows = screen.getAllByRole('row').slice(1)
     expect(rows).toHaveLength(2)
@@ -1082,12 +1102,11 @@ describe('Módulo Docente', () => {
     workspace('content')
 
     const first = await screen.findByRole('row', { name: /Sesión 1/ }, { timeout: 5000 })
-    expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Sesión', 'Fecha', 'Acciones'])
+    expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Sesión', 'Fecha'])
     expect(within(first).getByText(formatDate('2026-09-21'))).toBeInTheDocument()
     // Sin columna de temas.
     expect(within(first).queryByText('2')).not.toBeInTheDocument()
-    expect(within(first).getByRole('button', { name: 'Editar la Sesión 1' })).toBeInTheDocument()
-    expect(within(first).getByRole('button', { name: 'Eliminar la Sesión 1' })).toBeInTheDocument()
+    expect(within(first).queryByRole('button')).not.toBeInTheDocument()
     // Los temas sin sesión son una fila más (sin acciones).
     const pending = screen.getByRole('row', { name: /Temas sin sesión/ })
     expect(within(pending).queryByRole('button')).not.toBeInTheDocument()
@@ -1096,6 +1115,10 @@ describe('Módulo Docente', () => {
 
     await user.click(within(screen.getByRole('row', { name: /Sesión 2/ })).getByText('Sesión 2'))
     expect(await screen.findByRole('heading', { name: `Sesión 2 · ${formatDate('2026-09-28')}` })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Opciones de la sesión' }))
+    expect(screen.getByRole('menuitem', { name: 'Editar asistencia' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Eliminar sesión' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
     // Los temas de la sesión se listan en la misma pantalla, cada uno desplegable.
     const integration = screen.getByRole('region', { name: 'Tema Integración' })
     expect(within(integration).getByText(/1 archivo/)).toBeInTheDocument()
@@ -1242,7 +1265,9 @@ describe('Módulo Docente', () => {
     vi.mocked(teacherApi.allSessions).mockResolvedValue([session])
     vi.mocked(teacherApi.deleteSession).mockResolvedValue(undefined)
     const view = workspace('content')
-    await user.click(within(await screen.findByRole('row', { name: /Sesión 1/ }, { timeout: 5000 })).getByRole('button', { name: 'Eliminar la Sesión 1' }))
+    await user.click(within(await screen.findByRole('row', { name: /Sesión 1/ }, { timeout: 5000 })).getByText('Sesión 1'))
+    await user.click(screen.getByRole('button', { name: 'Opciones de la sesión' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Eliminar sesión' }))
     const confirm = await screen.findByRole('dialog', { name: '¿Eliminar la Sesión 1?' })
     expect(confirm).toHaveTextContent('con su asistencia (1 registro)')
     expect(confirm).toHaveTextContent('Sus temas se conservan y quedan sin sesión')
@@ -1251,7 +1276,9 @@ describe('Módulo Docente', () => {
 
     view.unmount()
     workspace('content')
-    await user.click(within(await screen.findByRole('row', { name: /Sesión 1/ }, { timeout: 5000 })).getByRole('button', { name: 'Editar la Sesión 1' }))
+    await user.click(within(await screen.findByRole('row', { name: /Sesión 1/ }, { timeout: 5000 })).getByText('Sesión 1'))
+    await user.click(screen.getByRole('button', { name: 'Opciones de la sesión' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Editar asistencia' }))
     // Editar abre la asistencia de ese día.
     expect(await screen.findByRole('tab', { name: 'Asistencia', selected: true })).toBeInTheDocument()
   })

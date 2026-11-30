@@ -1,4 +1,5 @@
 import { flexRender, getCoreRowModel, useReactTable, type ColumnDef, type TableMeta } from '@tanstack/react-table'
+import { ChevronRightIcon } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 import { TableRowsSkeleton } from '@/components/ui/loading-skeletons'
@@ -13,6 +14,8 @@ type DataTableProps<TData, TValue> = Readonly<{
   className?: string
   // Hace clicable toda la fila (el control interactivo de la fila debe frenar la propagación).
   onRowClick?: (row: TData) => void
+  // Indica la acción cuando la fila cambia un valor en lugar de abrir un detalle.
+  rowActionLabel?: string
   // Muestra filas de carga (Skeleton) en vez de los datos mientras se consultan.
   loading?: boolean
   // Filas más bajas, para listas largas.
@@ -23,7 +26,7 @@ type DataTableProps<TData, TValue> = Readonly<{
 }>
 
 // Data Table de shadcn/ui (TanStack Table): tabla declarativa a partir de la definición de columnas.
-export function DataTable<TData, TValue>({ columns, data, getRowId, emptyMessage = 'Sin resultados.', className, onRowClick, loading = false, dense, meta }: DataTableProps<TData, TValue>) {
+export function DataTable<TData, TValue>({ columns, data, getRowId, emptyMessage = 'Sin resultados.', className, onRowClick, rowActionLabel, loading = false, dense, meta }: DataTableProps<TData, TValue>) {
   const table = useReactTable({ data: data as TData[], columns, getCoreRowModel: getCoreRowModel(), getRowId, meta })
 
   return (
@@ -45,7 +48,7 @@ export function DataTable<TData, TValue>({ columns, data, getRowId, emptyMessage
             table.getRowModel().rows.map((row) => (
               <TableRow
                 key={row.id}
-                className={cn(onRowClick && 'cursor-pointer')}
+                className={cn(onRowClick && 'cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring')}
                 tabIndex={onRowClick ? 0 : undefined}
                 onClick={onRowClick ? () => onRowClick(row.original) : undefined}
                 onKeyDown={onRowClick ? (event) => {
@@ -56,8 +59,10 @@ export function DataTable<TData, TValue>({ columns, data, getRowId, emptyMessage
                   }
                 } : undefined}
               >
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id} className={cn('whitespace-normal', dense && 'py-2')}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                {row.getVisibleCells().map((cell, index, cells) => (
+                  <TableCell key={cell.id} className={cn('whitespace-normal', dense && 'py-2')}>
+                    {onRowClick && index === cells.length - 1 ? <div className="flex flex-wrap items-center justify-between gap-2">{flexRender(cell.column.columnDef.cell, cell.getContext())}{rowActionLabel ? <span className="text-xs text-muted-foreground">{rowActionLabel}</span> : <ChevronRightIcon data-row-indicator="" aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />}</div> : flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </TableCell>
                 ))}
               </TableRow>
             ))

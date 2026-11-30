@@ -1,15 +1,15 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { PlusIcon, PowerOffIcon, RotateCcwIcon, UserPlusIcon, UserXIcon } from 'lucide-react'
+import { PlusIcon, RotateCcwIcon, UserPlusIcon } from 'lucide-react'
 
 import { CatalogPagination } from '@/components/admin/catalog-pagination'
 import { AbandonmentDialog } from '@/components/abandonment-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ConfirmModal } from '@/components/ui/confirm-modal'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { FormField } from '@/components/ui/form-field'
 import { Input } from '@/components/ui/input'
-import { IconAction } from '@/components/ui/icon-action'
 import { EnrollmentNumberTag } from '@/components/enrollment-number-tag'
 import { PersonNameFields } from '@/components/person-name-fields'
 import { SearchSelect } from '@/components/ui/search-select'
@@ -171,6 +171,15 @@ export function StudentsPanel({ tutoring }: Readonly<{ tutoring: TeacherTutoring
           <StatusBadge active={student.is_active} activeLabel="Inscrito" inactiveLabel="Deshabilitado" />
           {student.is_abandoned && <Badge variant="warning">Abandonó</Badge>}
         </div> },
+        { label: 'Acciones', render: (student) => canGrade(student) ? <div onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger asChild><Button type="button" variant="secondary" size="sm" aria-label={`Acciones para ${student.name}`}>Acciones</Button></DropdownMenuTrigger>
+            <DropdownMenuContent align="end" onClick={(event) => event.stopPropagation()}><DropdownMenuGroup>
+              <DropdownMenuItem onSelect={() => { operation.clearError(); setAbandoning(student) }}>Registrar abandono</DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onSelect={() => { operation.clearError(); setDeactivating(student) }}>Deshabilitar inscripción</DropdownMenuItem>
+            </DropdownMenuGroup></DropdownMenuContent>
+          </DropdownMenu>
+        </div> : <span className="text-muted-foreground">—</span> },
       ]}
     />
     <CatalogPagination label="estudiantes" page={list.page} lastPage={list.meta?.last_page ?? 1} disabled={list.isFetching} onChange={list.setPage} />
@@ -264,10 +273,6 @@ export function StudentsPanel({ tutoring }: Readonly<{ tutoring: TeacherTutoring
       onClose={() => { setGradingStudent(null); operation.clearError() }}
       onSubmit={submitEnrollment}
       submitLabel="Guardar cambios"
-      headerActions={gradingStudent ? <>
-        <IconAction label="Registrar abandono" icon={UserXIcon} disabled={operation.pending} onClick={() => { operation.clearError(); setAbandoning(gradingStudent) }} />
-        <IconAction label="Deshabilitar inscripción" icon={PowerOffIcon} tone="destructive" disabled={operation.pending} onClick={() => { operation.clearError(); setDeactivating(gradingStudent) }} />
-      </> : undefined}
     >
       <div className="flex flex-col gap-4">
         <SelectField id="teacher-grade-enrollment-number" label="Matrícula" tip={ENROLLMENT_NUMBER_TIP} value={gradingNumber} onValueChange={setGradingNumber} options={ENROLLMENT_NUMBER_OPTIONS} error={serverFieldError(operation, 'enrollment_number')} />

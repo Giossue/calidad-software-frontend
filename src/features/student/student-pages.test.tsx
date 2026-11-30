@@ -65,7 +65,7 @@ describe('Módulo Estudiante', () => {
     expect(screen.getByText('No hay tutorías con estos filtros.')).toBeInTheDocument()
     expect(screen.queryByText(/tu búsqueda/)).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Limpiar' }))
-    await user.click(await screen.findByTitle('Abrir Calidad de software'))
+    await user.click(await screen.findByRole('row', { name: /Abrir Calidad de software/ }))
     expect(await screen.findByRole('heading', { name: /calidad de software/i })).toBeInTheDocument()
     expect(await screen.findByText((_, element) => element?.tagName === 'P' && element.textContent === '50 % · 1 de 2 temas completados')).toBeInTheDocument()
     // Desde la tutoría se vuelve a la lista sin usar el menú.

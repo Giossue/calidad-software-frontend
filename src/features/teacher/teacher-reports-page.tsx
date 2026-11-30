@@ -11,7 +11,7 @@ import {
 
 import { CatalogPagination } from '@/components/admin/catalog-pagination'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -78,7 +78,7 @@ export function ReportsPanel({ tutoring, tabParam = TAB_PARAM }: Readonly<{ tuto
   )
 }
 
-function ReportsListSection({ tutoring }: Readonly<{ tutoring: TeacherTutoring }>) {
+export function ReportsListSection({ tutoring }: Readonly<{ tutoring: TeacherTutoring }>) {
   const list = usePaginatedCatalog((page) => teacherApi.reports(tutoring.id, { page }), String(tutoring.id))
   const { params, update } = useSubView()
   const readingId = Number(params.get(REPORT_PARAM)) || null
@@ -194,7 +194,7 @@ function ReportsListSection({ tutoring }: Readonly<{ tutoring: TeacherTutoring }
   )
 }
 
-function ActivitiesReviewSection({ tutoring }: Readonly<{ tutoring: TeacherTutoring }>) {
+export function ActivitiesReviewSection({ tutoring }: Readonly<{ tutoring: TeacherTutoring }>) {
   const list = usePaginatedCatalog((page) => teacherApi.sessions(tutoring.id, { page }), `sessions-review:${tutoring.id}`)
   const { params, update } = useSubView()
   const reviewDate = params.get(REVIEW_PARAM)
@@ -211,7 +211,7 @@ function ActivitiesReviewSection({ tutoring }: Readonly<{ tutoring: TeacherTutor
 
     return (
       <div className="flex flex-col gap-6" aria-label="Detalle de revisión de actividades">
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col items-start gap-3">
           <Button
             type="button"
             variant="tertiary"
@@ -222,64 +222,76 @@ function ActivitiesReviewSection({ tutoring }: Readonly<{ tutoring: TeacherTutor
             <ArrowLeftIcon data-icon="inline-start" />
             Volver a las fechas de tutoría
           </Button>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col gap-1">
             <h3 className="text-xl font-semibold tracking-tight">Tutoría del {formatDate(selectedSession.date)}</h3>
-            {dayLabel && <span className="text-sm text-muted-foreground">{dayLabel}</span>}
+            <p className="text-sm text-muted-foreground">
+              {dayLabel}{dayLabel && ' · '}{presentStudents.length} {presentStudents.length === 1 ? 'estudiante presente' : 'estudiantes presentes'} · {activities.length} {activities.length === 1 ? 'actividad realizada' : 'actividades realizadas'}
+            </p>
           </div>
-          <p className="text-sm text-muted-foreground">
-            {presentStudents.length} {presentStudents.length === 1 ? 'estudiante presente' : 'estudiantes presentes'} · {activities.length} {activities.length === 1 ? 'actividad realizada' : 'actividades realizadas'}
-          </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <section aria-label="Actividades realizadas" className="flex flex-col gap-3">
-            <h4 className="font-semibold">Actividades realizadas ({activities.length})</h4>
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <Card role="region" aria-label="Actividades realizadas">
+            <CardHeader>
+              <CardTitle>Actividades realizadas ({activities.length})</CardTitle>
+              <CardDescription>Contenido trabajado durante esta tutoría.</CardDescription>
+            </CardHeader>
+            <CardContent>
             {activities.length === 0 ? (
               <p className="text-sm text-muted-foreground">No se registraron actividades en el contenido para esta fecha.</p>
             ) : (
-              <Card className="divide-y divide-border">
-                {activities.map((act) => (
-                  <div key={act.id} className="flex flex-col gap-1 px-4 py-3 text-sm">
-                    <span className="font-medium">{act.name}</span>
-                    <span className="text-xs text-muted-foreground">
+              <ul className="flex flex-col divide-y divide-border">
+                {activities.map((act, index) => (
+                  <li key={act.id} className="flex gap-3 py-4 first:pt-0 last:pb-0">
+                    <span className="shrink-0 text-sm tabular-nums text-muted-foreground" aria-hidden="true">{index + 1}.</span>
+                    <div className="flex min-w-0 flex-col gap-2">
+                    <h4 className="break-words font-semibold">{act.name}</h4>
+                    {(act.topic_name || act.duration) && <p className="break-words text-sm text-muted-foreground">
                       {act.topic_name && <span>Tema: {act.topic_name}</span>}
                       {act.topic_name && act.duration && ' · '}
                       {act.duration && <span>{act.duration}</span>}
-                    </span>
+                    </p>}
                     {act.methodologies.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
-                        <span>Metodología:</span>
-                        {act.methodologies.join(' · ')}
+                      <div className="flex flex-col gap-1 text-sm">
+                        <span className="font-medium">{act.methodologies.length === 1 ? 'Metodología' : 'Metodologías'}</span>
+                        <ul className="flex flex-col gap-1 text-muted-foreground">{act.methodologies.map((method, methodIndex) => <li key={`${methodIndex}-${method}`} className="break-words">{method}</li>)}</ul>
                       </div>
                     )}
-                  </div>
+                    </div>
+                  </li>
                 ))}
-              </Card>
+              </ul>
             )}
-          </section>
+            </CardContent>
+          </Card>
 
-          <section aria-label="Estudiantes que asistieron" className="flex flex-col gap-3">
-            <h4 className="font-semibold">Estudiantes que asistieron ({presentStudents.length})</h4>
+          <Card role="region" aria-label="Estudiantes que asistieron">
+            <CardHeader>
+              <CardTitle>Estudiantes que asistieron ({presentStudents.length})</CardTitle>
+              <CardDescription>Estudiantes marcados como presentes.</CardDescription>
+            </CardHeader>
+            <CardContent>
             {presentStudents.length === 0 ? (
               <p className="text-sm text-muted-foreground">Ningún estudiante fue marcado como presente en esta fecha.</p>
             ) : (
-              <Card className="divide-y divide-border">
+              <ol className="flex flex-col divide-y divide-border">
                 {presentStudents.map((st, idx) => (
-                  <div key={st.id || st.enrollment_id} className="flex items-center gap-3 px-4 py-3 text-sm">
-                    <span className="w-6 shrink-0 text-right tabular-nums text-muted-foreground">{idx + 1}</span>
-                    <div className="flex min-w-0 flex-col">
-                      <span className="truncate font-medium">{st.student_name}</span>
+                  <li key={st.id || st.enrollment_id} className="flex items-start gap-3 py-3 text-sm first:pt-0 last:pb-0">
+                    <span className="w-5 shrink-0 text-right tabular-nums text-muted-foreground" aria-hidden="true">{idx + 1}.</span>
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <span className="break-words font-medium">{st.student_name}</span>
                       {(st.student_identification || st.student_email) && (
-                        <span className="truncate text-xs text-muted-foreground">
+                        <span className="break-all text-xs text-muted-foreground">
                           {[st.student_identification, st.student_email].filter(Boolean).join(' · ')}
                         </span>
                       )}
                     </div>
-                  </div>
+                  </li>
                 ))}
-              </Card>
+              </ol>
             )}
-          </section>
+            </CardContent>
+          </Card>
         </div>
       </div>
     )
