@@ -224,16 +224,14 @@ export const PAGE_TOURS: Readonly<Record<string, readonly PageTourStep[]>> = {
   ],
   'degree-tracking/detail': [
     back('Volver a seguimiento', 'Regresa a la lista de temas.'),
-    step({ button: 'Generar informe' }, 'Generar informe', 'Registra las observaciones y el dictamen sobre la evolución del tema.'),
     step({ button: 'Nueva actividad' }, 'Nueva actividad', 'Define un hito o entregable para la ficha de seguimiento.'),
     step('[aria-label="Avance del tema"]', 'Avance', 'Porcentaje de actividades completadas del tema.'),
     table('Cronograma de actividades. Marca «Completada» cuando el estudiante cumpla una actividad.'),
   ],
   'degree-reports': [
-    step(HEADER, 'Reportes de titulación', 'Aquí consultas los informes de seguimiento emitidos.'),
-    filters('Busca por tema, estudiante o palabras clave.'),
-    table('Haz clic en un informe para verlo e imprimirlo.'),
-    pagination,
+    step(HEADER, 'Informes de titulación', 'El registro de asesoramiento (Anexo 4.i) de cada tema se llena solo con las actividades de su director y sus pares.'),
+    filters('Busca por tema, estudiante o cédula.'),
+    table('Haz clic en un tema para ver e imprimir el registro de cada docente.'),
   ],
 
   // ---------- Docente ----------

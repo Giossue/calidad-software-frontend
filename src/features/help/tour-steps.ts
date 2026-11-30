@@ -47,11 +47,11 @@ export const MODULE_HELP: Readonly<Record<string, { readonly title: string; read
   },
   'degree-tracking': {
     title: 'Seguimiento',
-    description: 'Registra actividades de avance y genera el informe de evolución de cada tema de titulación.',
+    description: 'Registra las actividades de avance de cada tema de titulación.',
   },
   'degree-reports': {
-    title: 'Reportes',
-    description: 'Emite los informes oficiales de seguimiento del trabajo de titulación.',
+    title: 'Informes',
+    description: 'Consulta e imprime el registro de asesoramiento (Anexo 4.i) de cada tema, que se llena con las actividades.',
   },
   // Docente
   'teacher-tutorings': {

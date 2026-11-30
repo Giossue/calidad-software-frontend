@@ -17,7 +17,9 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/features/auth/auth-context'
 import { formatDegreeDate, roundPercent } from '@/features/degree-coordination/degree-format'
+import { DegreeAdvisoryRecords } from '@/features/degree-coordination/degree-advisory-record'
 import { DegreeTrackingStatusBadge } from '@/features/degree-coordination/degree-shared'
+import { SheetSkeleton } from '@/features/reports/report-sheet'
 import { useDegreeResource } from '@/features/degree-coordination/degree-hooks'
 import { FilterBar } from '@/features/tutoring/filter-bar'
 import { describeError } from '@/features/tutoring/tutoring-hooks'
@@ -39,6 +41,7 @@ export const TEACHER_TRACKING_TABS = [
   { id: 'estado-ficha', label: 'Estado de la Ficha' },
   { id: 'equipo-titulacion', label: 'Equipo de Titulación' },
   { id: 'tareas', label: 'Tareas' },
+  { id: 'informes', label: 'Informes' },
 ] as const
 
 export type TeacherTrackingTab = typeof TEACHER_TRACKING_TABS[number]['id']
@@ -227,6 +230,12 @@ function TrackingDetailSkeleton({ tab }: Readonly<{ tab: TeacherTrackingTab }>) 
           </Card>
         </div>
       )}
+      {tab === 'informes' && (
+        <div className="flex flex-col gap-3">
+          {panelHeading}
+          <SheetSkeleton label="Cargando registro de asesoramiento" />
+        </div>
+      )}
       {tab === 'tareas' && (
         <div className="flex flex-col gap-5">
           <div className="flex flex-wrap items-start justify-between gap-3">{panelHeading}<Skeleton className="h-9 w-36" aria-hidden="true" /></div>
@@ -368,6 +377,17 @@ function TrackingTopicDetail({ topicId, onBack }: Readonly<{ topicId: number; on
             setActivityDialogOpen(true)
           }}
         />
+      )}
+
+      {/* Registro de Asesoramiento (Anexo 4.i): se llena solo con las tareas de cada docente del equipo. */}
+      {tab === 'informes' && (
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-xl font-semibold tracking-tight">Informes</h2>
+            <p className="text-sm text-muted-foreground">Registro de asesoramiento del director y de cada par académico, con las tareas que registra cada uno.</p>
+          </div>
+          <DegreeAdvisoryRecords topic={topic} />
+        </div>
       )}
 
       <FormDialog

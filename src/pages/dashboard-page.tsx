@@ -108,7 +108,7 @@ const DEGREE_NAV_ITEMS: readonly NavItem[] = [
   { id: 'degree-students', label: 'Matrícula de estudiantes', icon: UserCheckIcon },
   { id: 'degree-topics', label: 'Propuestas de titulación', icon: ClipboardListIcon },
   { id: 'degree-tracking', label: 'Seguimiento', icon: TrendingUpIcon },
-  { id: 'degree-reports', label: 'Reportes', icon: FileTextIcon },
+  { id: 'degree-reports', label: 'Informes', icon: FileTextIcon },
 ]
 
 const STUDENT_TUTORING_NAV_ITEMS: readonly NavItem[] = [

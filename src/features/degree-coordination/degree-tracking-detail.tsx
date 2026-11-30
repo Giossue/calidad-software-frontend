@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowLeftIcon, FileTextIcon, PlusIcon, SaveIcon } from 'lucide-react'
+import { ArrowLeftIcon, PlusIcon, SaveIcon } from 'lucide-react'
 
 import { AdminSectionHeader } from '@/components/admin/admin-section-header'
 import { Button } from '@/components/ui/button'
@@ -19,11 +19,12 @@ import { formatDegreeDate, roundPercent } from './degree-format'
 import { useDegreeResource } from './degree-hooks'
 import { BackButtonSkeleton, DegreeHeaderSkeleton, DegreeTrackingStatusBadge } from './degree-shared'
 
-type DialogKind = 'activity' | 'report'
+type DialogKind = 'activity'
 
 /**
- * Ficha de seguimiento de un tema aprobado: se abre al pulsar su fila. Arriba el tema y
- * las acciones (informe, nueva actividad); debajo el avance y el cronograma de actividades.
+ * Ficha de seguimiento de un tema aprobado: se abre al pulsar su fila. Arriba el tema y la
+ * acción de nueva actividad; debajo el avance y el cronograma de actividades. El informe
+ * (Registro de Asesoramiento, Anexo 4.i) se llena solo con estas actividades: está en «Informes».
  * `onChanged` avisa al listado que debe recargarse tras una acción confirmada.
  */
 export function DegreeTrackingDetail({ topicId, onBack, onChanged }: Readonly<{ topicId: number; onBack: () => void; onChanged: () => void }>) {
@@ -31,7 +32,6 @@ export function DegreeTrackingDetail({ topicId, onBack, onChanged }: Readonly<{ 
   const operation = useOperation()
   const [dialog, setDialog] = useState<DialogKind | null>(null)
   const [activityText, setActivityText] = useState('')
-  const [reportText, setReportText] = useState('')
   const [togglingId, setTogglingId] = useState<number | null>(null)
 
   // Al recargar (tras marcar una actividad) se sigue viendo la misma ficha; solo la primera vez carga todo.
@@ -43,7 +43,6 @@ export function DegreeTrackingDetail({ topicId, onBack, onChanged }: Readonly<{ 
   const tutor = topic?.assignments.find((assignment) => assignment.role === 'tutor')?.teacher
 
   const activityBlockReason = activityText.trim() ? null : 'Describe la actividad o entregable.'
-  const reportBlockReason = reportText.trim() ? null : 'Escribe las observaciones y conclusiones finales.'
 
   function refresh() {
     resource.reload()
@@ -51,8 +50,7 @@ export function DegreeTrackingDetail({ topicId, onBack, onChanged }: Readonly<{ 
   }
 
   function openDialog(kind: DialogKind) {
-    if (kind === 'activity') setActivityText('')
-    else setReportText('')
+    setActivityText('')
     operation.clearError()
     setDialog(kind)
   }
@@ -75,16 +73,6 @@ export function DegreeTrackingDetail({ topicId, onBack, onChanged }: Readonly<{ 
       activity.is_completed ? 'Actividad marcada como pendiente' : 'Actividad completada',
       refresh,
     ).finally(() => setTogglingId(null))
-  }
-
-  function generateReport(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (reportBlockReason) return
-    void operation.run(
-      () => degreeCoordinationApi.generateReport(topicId, { observaciones_finales: reportText.trim() }),
-      'Informe generado, disponible en Reportes',
-      () => { setReportText(''); setDialog(null); refresh() },
-    )
   }
 
   const context = topic ? [
@@ -112,9 +100,6 @@ export function DegreeTrackingDetail({ topicId, onBack, onChanged }: Readonly<{ 
           <div className="flex flex-wrap items-center gap-2">
             <Button type="button" disabled={operation.pending} onClick={() => openDialog('activity')}>
               <PlusIcon data-icon="inline-start" />Nueva actividad
-            </Button>
-            <Button type="button" variant="secondary" disabled={operation.pending} onClick={() => openDialog('report')}>
-              <FileTextIcon data-icon="inline-start" />Generar informe
             </Button>
           </div>
         </div>
@@ -174,24 +159,6 @@ export function DegreeTrackingDetail({ topicId, onBack, onChanged }: Readonly<{ 
           <Textarea id="new-activity-desc" maxLength={1000} rows={3} placeholder="Ej. Entrega del capítulo 1: marco metodológico" value={activityText} onChange={(event) => setActivityText(event.target.value)} />
         </FormField>
       </FormDialog>
-
-      <FormDialog
-        open={dialog === 'report'}
-        onClose={() => setDialog(null)}
-        title="Generar informe de titulación"
-        description="El informe quedará disponible en Reportes con el avance actual del tema."
-        pending={operation.pending}
-        error={operation.error}
-        dirty={reportText !== ''}
-        blockReason={reportBlockReason}
-        onSubmit={generateReport}
-        submitLabel="Generar informe"
-        submitIcon={FileTextIcon}
-      >
-        <FormField id="report-obs" label="Observaciones y conclusiones finales" required counter={{ current: reportText.length, max: 2000 }}>
-          <Textarea id="report-obs" maxLength={2000} rows={4} placeholder="Ej. Cumple los objetivos; se recomienda revisar la bibliografía" value={reportText} onChange={(event) => setReportText(event.target.value)} />
-        </FormField>
-      </FormDialog>
     </section>
   )
 }
@@ -200,12 +167,12 @@ function SummaryItem({ label, value }: Readonly<{ label: string; value: string }
   return <div className="flex flex-col gap-0.5 text-sm"><span className="text-muted-foreground">{label}</span><span className="font-medium">{value}</span></div>
 }
 
-/** Volver (opcional), encabezado, la fila con sus dos acciones, la tarjeta de avance y la tabla de actividades. */
+/** Volver (opcional), encabezado, la acción de nueva actividad, la tarjeta de avance y la tabla de actividades. */
 function TrackingDetailSkeleton({ back = false }: Readonly<{ back?: boolean }>) {
   return <div role="status" aria-label="Cargando ficha de seguimiento" className="flex flex-col gap-6">
     {back && <BackButtonSkeleton />}
     <DegreeHeaderSkeleton />
-    <div className="flex flex-wrap gap-2" aria-hidden="true"><Skeleton className="h-9 w-40" /><Skeleton className="h-9 w-40" /></div>
+    <div className="flex flex-wrap gap-2" aria-hidden="true"><Skeleton className="h-9 w-40" /></div>
     <Card><CardContent className="grid gap-6 pt-6 sm:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]" aria-hidden="true">
       <div className="flex flex-col gap-2">
         <div className="flex justify-between"><Skeleton className="h-4 w-14" /><Skeleton className="h-4 w-10" /></div>
