@@ -1939,6 +1939,21 @@ describe('Módulo Docente', () => {
     expect(screen.getByText(/0201234567/)).toBeInTheDocument()
   })
 
+  it('en «Informes» muestra el registro de asesoramiento (Anexo 4.i) de cada docente con sus tareas', async () => {
+    vi.mocked(teacherApi.degreeTrackingTopic).mockResolvedValue(mockTrackingTopic)
+
+    show(<TeacherDegreeTrackingPage />, '/panel/teacher-degree-tracking?topic=130&tab=informes')
+
+    const record = await screen.findByRole('region', { name: 'Registro de asesoramiento' }, { timeout: 5000 })
+    expect(within(record).getAllByText('REGISTRO DE ASESORAMIENTO').length).toBeGreaterThan(0)
+    // Primero el director, con sus tareas; la del par va en su propio registro.
+    expect(within(record).getByRole('combobox', { name: 'Docente del registro' })).toHaveTextContent('María López · Director')
+    const sheet = within(record).getAllByRole('table')[0]
+    expect(within(sheet).getByText('Redactar introducción y objetivos')).toBeInTheDocument()
+    expect(within(sheet).getByText('02/10/2026')).toBeInTheDocument()
+    expect(within(record).getByRole('button', { name: 'Imprimir o guardar PDF' })).toBeInTheDocument()
+  })
+
   it('permite marcar con un checkbox la tarea propia y registrar una nueva', async () => {
     const user = userEvent.setup()
     vi.mocked(teacherApi.degreeTrackingTopic).mockResolvedValue(mockTrackingTopic)

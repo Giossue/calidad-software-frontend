@@ -37,6 +37,9 @@ export interface DegreePerson {
 export interface DegreeStudent extends DegreePerson {
   readonly identification: string
   readonly phone: string | null
+  /** Carrera y facultad del estudiante (encabezado del Registro de Asesoramiento). */
+  readonly career?: string | null
+  readonly faculty?: string | null
 }
 export interface DegreeAssignment {
   readonly id: number
